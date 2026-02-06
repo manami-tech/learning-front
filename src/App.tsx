@@ -7,21 +7,38 @@ import RegistrationConfirmPage from './pages/RegistrationConfirmPage'
 import RegistrationCompletePage from './pages/RegistrationCompletePage'
 import type { RegistrationData } from './types/registration'
 
+const LOGIN_KEY = 'isLoggedIn'
+
+const getInitialPage = () => {
+  const isLoggedIn = sessionStorage.getItem(LOGIN_KEY) === 'true'
+  return isLoggedIn ? 'users' : 'login'
+}
+
 export default function App() {
   const [page, setPage] = useState<
     'login' | 'users' | 'register' | 'confirm' | 'complete'
-  >('login')
+  >(getInitialPage)
   const [registration, setRegistration] = useState<RegistrationData>({
     name: '',
     email: '',
     role: '閲覧者',
   })
 
+  const handleLoginSuccess = () => {
+    sessionStorage.setItem(LOGIN_KEY, 'true')
+    setPage('users')
+  }
+
+  const handleLogout = () => {
+    sessionStorage.removeItem(LOGIN_KEY)
+    setPage('login')
+  }
+
   return (
     <>
       {page === 'login' ? (
         <LoginPage
-          onSuccess={() => setPage('users')}
+          onSuccess={handleLoginSuccess}
           action={
             <Stack direction="row" spacing={1}>
               <Button
@@ -39,12 +56,8 @@ export default function App() {
           onCreate={() => setPage('register')}
           action={
             <Stack direction="row" spacing={1}>
-              <Button
-                color="inherit"
-                size="small"
-                onClick={() => setPage('login')}
-              >
-                ログイン
+              <Button color="inherit" size="small" onClick={handleLogout}>
+                ログアウト
               </Button>
             </Stack>
           }
